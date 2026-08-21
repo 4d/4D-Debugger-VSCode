@@ -7,7 +7,7 @@
   "description": "4D Debugger for Visual Studio Code",
   "version": "0.0.3",
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.95.0"
   },
   "repository": {
     "type": "git",
@@ -18,11 +18,132 @@
   ],
   "activationEvents": [
     "onDebug",
-    "onLanguage:4d"
+    "onLanguage:4d",
+    "onStartupFinished"
   ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [],
+    "languageModelTools": [
+      {
+        "name": "4d_debug",
+        "displayName": "4D Debugger",
+        "toolReferenceName": "4dDebug",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(bug)",
+        "userDescription": "Drive the active 4D debug session: run methods, evaluate 4D expressions, set breakpoints, step, and inspect the stack and variables.",
+        "modelDescription": "Drive the 4D debugger running inside 4D Server, through the active 4D debug session in VS Code (the same session the developer sees). Single action-based tool: pick an operation with the required 'action' field; the other fields are that action's arguments. There is at most one active session. Actions -- Session: attach (connect to a running 4D Server for the workspace), launch (start a 4D Server and connect), terminate, status. Run code: run_method (run a project method by name), evaluate (evaluate any 4D expression or call a method, e.g. '1+1' or 'MyMethod'). Execution: continue, pause, step_over, step_in, step_out. Inspect: threads, stack_trace, scopes, variables. Breakpoints: set_breakpoint, remove_breakpoint, list_breakpoints (file + line). Typical flow: attach -> set_breakpoint -> run_method -> stack_trace -> scopes -> variables -> step_* -> continue. When the program is paused, thread and frame ids default to the current stop location, so most inspect actions need no ids.",
+        "tags": [
+          "4d",
+          "debug",
+          "debugger"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action"
+          ],
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "status",
+                "attach",
+                "launch",
+                "terminate",
+                "run_method",
+                "evaluate",
+                "continue",
+                "pause",
+                "step_over",
+                "step_in",
+                "step_out",
+                "threads",
+                "stack_trace",
+                "scopes",
+                "variables",
+                "set_breakpoint",
+                "remove_breakpoint",
+                "list_breakpoints"
+              ],
+              "description": "The debugger operation to perform."
+            },
+            "expression": {
+              "type": "string",
+              "description": "A 4D expression to evaluate (evaluate)."
+            },
+            "method": {
+              "type": "string",
+              "description": "Project method name to run (run_method). Defaults from \"program\"."
+            },
+            "context": {
+              "type": "string",
+              "enum": [
+                "watch",
+                "repl",
+                "hover",
+                "variables",
+                "clipboard"
+              ],
+              "description": "Evaluate context. Defaults to repl."
+            },
+            "file": {
+              "type": "string",
+              "description": "Source .4dm file, absolute or workspace-relative (breakpoints)."
+            },
+            "line": {
+              "type": "number",
+              "description": "1-based source line (breakpoints)."
+            },
+            "condition": {
+              "type": "string",
+              "description": "Breakpoint condition, a 4D expression (set_breakpoint)."
+            },
+            "thread_id": {
+              "type": "number",
+              "description": "Thread id. Defaults to the stopped thread."
+            },
+            "frame_id": {
+              "type": "number",
+              "description": "Stack frame id (scopes/evaluate). Defaults to the top frame."
+            },
+            "variables_reference": {
+              "type": "number",
+              "description": "Variables reference from scopes/variables (variables)."
+            },
+            "levels": {
+              "type": "number",
+              "description": "Max stack frames to return (stack_trace)."
+            },
+            "program": {
+              "type": "string",
+              "description": "A .4dm method file to run on attach/launch, or for run_method."
+            },
+            "project": {
+              "type": "string",
+              "description": "Absolute path to a .4DProject (launch). Defaults from the workspace."
+            },
+            "exec": {
+              "type": "string",
+              "description": "Absolute path to a 4D Server executable (launch). Defaults from settings."
+            },
+            "port": {
+              "type": "number",
+              "description": "DAP port (attach). Defaults from the project settings."
+            },
+            "host": {
+              "type": "string",
+              "description": "Host of the 4D Server (attach). Defaults to localhost."
+            },
+            "folder": {
+              "type": "string",
+              "description": "Workspace folder path or name to target. Defaults to the active one."
+            }
+          }
+        }
+      }
+    ],
     "breakpoints": [
       {
         "language": "4d"
@@ -83,7 +204,7 @@
                 "default": 19815
               },
               "host": {
-                "type":"string",
+                "type": "string",
                 "description": "host to connect to the 4D server"
               },
               "program": {
@@ -99,14 +220,14 @@
             "type": "4d",
             "request": "attach",
             "name": "Attach",
-            "port":19815
+            "port": 19815
           },
           {
             "type": "4d",
             "request": "attach",
             "name": "Attach and Run",
             "program": "${file}",
-            "port":19815
+            "port": 19815
           },
           {
             "type": "4d",
@@ -132,7 +253,7 @@
               "type": "4d",
               "request": "attach",
               "name": "Attach",
-              "port":19815
+              "port": 19815
             }
           },
           {
@@ -142,7 +263,7 @@
               "type": "4d",
               "request": "attach",
               "name": "Attach and Run",
-              "port":19815,
+              "port": 19815,
               "program": "${file}"
             }
           },
@@ -156,7 +277,7 @@
               "program": "",
               "project": "${workspaceFolder}/Project/${workspaceFolderBasename}.4DProject",
               "execArgs": [],
-              "port":19815
+              "port": 19815
             }
           },
           {
@@ -169,7 +290,7 @@
               "program": "${file}",
               "project": "${workspaceFolder}/Project/${workspaceFolderBasename}.4DProject",
               "execArgs": [],
-              "port":19815
+              "port": 19815
             }
           }
         ]
@@ -201,7 +322,7 @@
   "devDependencies": {
     "@types/mocha": "^10.0.6",
     "@types/node": "22.x",
-    "@types/vscode": "^1.90.0",
+    "@types/vscode": "^1.95.0",
     "@vscode/debugadapter": "^1.68.0",
     "@vscode/test-cli": "^0.0.10",
     "@vscode/test-electron": "^2.4",

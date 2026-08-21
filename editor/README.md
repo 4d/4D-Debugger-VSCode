@@ -67,6 +67,24 @@ To launch the referenced 4D Server application before executing some code.
 |port|number|Port to connect to the 4D server|19815|
 
 
+## AI agents (Copilot)
+
+The extension contributes a **language model tool**, **`4d_debug`**, so GitHub Copilot's agent mode can drive the 4D debugger. It operates on the 4D debug session currently active in VS Code — the same session you see, with the same breakpoints, stack and variables. In chat you can also reference it explicitly with `#4dDebug`.
+
+The tool is action-based: pick an operation with the `action` field, the other fields are its arguments.
+
+| Group | Actions |
+|---|---|
+| Session | `attach`, `launch`, `terminate`, `status` |
+| Run code | `run_method`, `evaluate` |
+| Execution | `continue`, `pause`, `step_over`, `step_in`, `step_out` |
+| Inspect | `threads`, `stack_trace`, `scopes`, `variables` |
+| Breakpoints | `set_breakpoint`, `remove_breakpoint`, `list_breakpoints` |
+
+`attach`/`launch` reuse this extension's configuration (executable path, project, and the `port+2` rule), so an agent can start a session for the open workspace without knowing the port. When the program is paused, thread and frame ids default to the current stop location, so most inspect actions need no ids.
+
+The tool runs in-process in the extension (no server), through VS Code's Language Model Tools API (requires VS Code 1.95 or higher). It is available to Copilot agent mode and other VS Code extensions, inside VS Code only.
+
 ## About Port number
 
 The port number of the remote debugger cannot be modified directly; it is however the Application Server port+2. See [4D Server and port numbers](https://developer.4d.com/docs/settings/client-server#4d-server-and-port-numbers).
