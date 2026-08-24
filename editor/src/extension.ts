@@ -9,6 +9,8 @@ import { InfoPlistManager } from './infoplist';
 import { MockDebugSession } from './mockDebug';
 import { Ctx } from './context';
 import { LabeledVersion } from './labeledVersion';
+import { DapBridge } from './agent/dap';
+import { registerLanguageModelTool } from './agent/lmTool';
 const kPortNumber: number = 19815;
 let ctx: Ctx;
 export function activate(context: vscode.ExtensionContext) {
@@ -70,6 +72,12 @@ export function start(context: vscode.ExtensionContext) {
 		debug.onDidReceiveDebugSessionCustomEvent((session) => {
 		}),
 	);
+
+	// Expose the 4D debugger to Copilot's agent mode as a Language Model tool
+	// (`4d_debug`). It drives whatever 4D debug session is active in the UI.
+	const bridge = new DapBridge();
+	bridge.register(context);
+	registerLanguageModelTool(context, bridge);
 }
 
 class ConfigurationProvider implements vscode.DebugConfigurationProvider {
